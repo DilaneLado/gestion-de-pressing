@@ -1,0 +1,841 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package view;
+
+import com.toedter.calendar.JDateChooser;
+import controller.FacturationController;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Image;
+import java.awt.Toolkit;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.net.URL;
+import java.sql.Connection;
+import java.util.ArrayList;
+import javax.swing.ImageIcon;
+import javax.swing.JDialog;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import model.ArticleDB;
+import model.ClientBD;
+import model.DB;
+
+/**
+ *
+ * @author MAX
+ */
+public class Facturation extends javax.swing.JFrame {
+    private Connection conn; 
+    private JPopupMenu popup;
+    private JList<String> listSuggestions;
+    URL iconUrl = Bordereau.class.getResource("/icon/logo.jpg");
+    Image icon = Toolkit.getDefaultToolkit().getImage(iconUrl);
+    Component parentField;
+    /**
+     * Creates new form AppFacturation
+     */
+    public Facturation(Connection conn) {
+        this.conn = conn;
+        initComponents();
+        
+
+        popup = new JPopupMenu();
+        listSuggestions = new JList<>();
+        listSuggestions.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        popup.add(new JScrollPane(listSuggestions));
+
+        
+        
+        // Filtrer à chaque frappe
+       jNomClient.addKeyListener(new KeyAdapter() { 
+           @Override 
+           public void keyReleased(KeyEvent e) { 
+               String texte = jNomClient.getText(); 
+               if (!texte.isEmpty()) { 
+                   parentField = jNomClient;
+                   showSuggestions(texte);
+               } else { popup.setVisible(false); 
+               } 
+           } 
+       });
+        
+        jArticle.addKeyListener(new KeyAdapter() {
+            public void keyReleased(KeyEvent e) {
+                String texte = jArticle.getText();
+                if(!texte.isEmpty()) {
+                    parentField = jArticle;
+                    showSuggestionsArticle(texte, jArticle);
+                } else {
+                    popup.setVisible(false);
+                }
+            }
+        });
+
+        listSuggestions.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                String selected = listSuggestions.getSelectedValue();
+                if(selected != null) {
+                    if(parentField == jArticle) {
+                        jArticle.setText(selected);
+                        ArticleDB article = ArticleDB.findByLibelle(conn, selected);
+                        if(article != null) jPrixFixe.setText(String.valueOf(article.getPrixbase()));
+                    } else if(parentField == jNomClient) {
+                        jNomClient.setText(selected);
+                    }
+                    popup.setVisible(false);
+                }
+            }
+        });
+
+    }
+    
+    private void showSuggestions(String filtre) { 
+        ArrayList<ClientBD> clients = ClientBD.getAllClients(conn); 
+        ArrayList<String> filtres = new ArrayList<>(); 
+        for (ClientBD c : clients) { 
+            if (c.getNoms().toLowerCase().contains(filtre.toLowerCase())) { 
+                filtres.add(c.getNoms()); 
+            } 
+        } 
+        if (!filtres.isEmpty()) {
+            listSuggestions.setListData(filtres.toArray(new String[0])); 
+            popup.show(jNomClient, 0, jNomClient.getHeight()); 
+            jNomClient.requestFocus(); 
+        } else { 
+            popup.setVisible(false);
+        } 
+    }
+    
+    private void showSuggestionsArticle(String filtre, JTextField field) {
+        
+        parentField = field;
+        ArrayList<ArticleDB> clients = ArticleDB.readAll(conn);
+        ArrayList<String> filtres = new ArrayList<>();
+        for (ArticleDB c : clients) {
+            if (c.getLibelle().toLowerCase().contains(filtre.toLowerCase())) {
+                filtres.add(c.getLibelle());
+            }
+        }
+
+        if (!filtres.isEmpty()) {
+            listSuggestions.setListData(filtres.toArray(new String[0]));
+            popup.show(jArticle, 0, jArticle.getHeight());
+            jArticle.requestFocus();
+        } else {
+            popup.setVisible(false);
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        java.awt.GridBagConstraints gridBagConstraints;
+
+        jPanel3 = new javax.swing.JPanel();
+        next2 = new com.emmanuel.swing.Button();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        jLabel9 = new javax.swing.JLabel();
+        jLabel10 = new javax.swing.JLabel();
+        jArticle = new javax.swing.JTextField();
+        jNumFacture = new javax.swing.JTextField();
+        jGriffes = new javax.swing.JTextField();
+        jDetail = new javax.swing.JTextField();
+        jQuantite = new javax.swing.JTextField();
+        jPrixFixe = new javax.swing.JTextField();
+        jPrixNegocier = new javax.swing.JTextField();
+        jRemise = new javax.swing.JTextField();
+        btnActualiser = new javax.swing.JButton();
+        jButton5 = new javax.swing.JButton();
+        jLabel18 = new javax.swing.JLabel();
+        jMontant = new javax.swing.JTextField();
+        btnRegler = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jNomClient = new javax.swing.JTextField();
+        jDateRetrait = new com.toedter.calendar.JDateChooser();
+        jButton1 = new javax.swing.JButton();
+        btncreationFacture = new javax.swing.JButton();
+        NoCancel = new com.emmanuel.swing.Button();
+        jPanel2 = new javax.swing.JPanel();
+        jTextField10 = new javax.swing.JTextField();
+        jLabel11 = new javax.swing.JLabel();
+        jLabel12 = new javax.swing.JLabel();
+        jTextField11 = new javax.swing.JTextField();
+        jLabel13 = new javax.swing.JLabel();
+        jTextField12 = new javax.swing.JTextField();
+        jLabel14 = new javax.swing.JLabel();
+        jTextField13 = new javax.swing.JTextField();
+        jButton3 = new javax.swing.JButton();
+        jLabel15 = new javax.swing.JLabel();
+        jLabel16 = new javax.swing.JLabel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jLabel17 = new javax.swing.JLabel();
+
+        setTitle("FACTURATION");
+        getContentPane().setLayout(new java.awt.GridBagLayout());
+
+        jPanel3.setBackground(new java.awt.Color(102, 204, 255));
+        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "FACTURATION", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 24))); // NOI18N
+        jPanel3.setForeground(new java.awt.Color(255, 255, 255));
+
+        next2.setBackground(new java.awt.Color(51, 51, 255));
+        next2.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        next2.setForeground(new java.awt.Color(255, 255, 255));
+        next2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/zondicons--add-solid.png"))); // NOI18N
+        next2.setText("Ajouter ou modifier un Article a la fature");
+        next2.setToolTipText("");
+        next2.setFont(new java.awt.Font("Serif", 1, 14)); // NOI18N
+        next2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                next2ActionPerformed(evt);
+            }
+        });
+
+        jLabel3.setText("N° Facture/ettiquette :");
+
+        jLabel4.setText("Article :");
+
+        jLabel5.setText("Griffes : ");
+
+        jLabel6.setText("Quantite (pour article de meme type) :");
+
+        jLabel7.setText("Details : ");
+
+        jLabel8.setText("Prix Fixe :");
+
+        jLabel9.setText("Prix Negocier :");
+
+        jLabel10.setText("Remise :");
+
+        jNumFacture.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jNumFactureActionPerformed(evt);
+            }
+        });
+
+        btnActualiser.setBackground(new java.awt.Color(102, 204, 255));
+        btnActualiser.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/refresh.png"))); // NOI18N
+
+        jButton5.setBackground(new java.awt.Color(102, 204, 255));
+        jButton5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/zondicons--add-solid.png"))); // NOI18N
+        jButton5.setText("New Article");
+        jButton5.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton5MouseClicked(evt);
+            }
+        });
+
+        jLabel18.setText("Montant Facture :");
+
+        btnRegler.setBackground(new java.awt.Color(102, 204, 255));
+        btnRegler.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/bx--save.png"))); // NOI18N
+        btnRegler.setText("Regler");
+
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(21, 21, 21)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addComponent(next2, javax.swing.GroupLayout.PREFERRED_SIZE, 355, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel6)
+                            .addComponent(jLabel8)
+                            .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 59, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jPrixNegocier)
+                            .addComponent(jQuantite)
+                            .addComponent(jPrixFixe)
+                            .addComponent(jDetail)
+                            .addComponent(jGriffes)
+                            .addComponent(jArticle)
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addComponent(jNumFacture)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnActualiser, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                                .addComponent(jRemise, javax.swing.GroupLayout.DEFAULT_SIZE, 120, Short.MAX_VALUE)
+                                .addGap(18, 18, 18)
+                                .addComponent(jLabel18)
+                                .addGap(28, 28, 28)
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btnRegler, javax.swing.GroupLayout.DEFAULT_SIZE, 123, Short.MAX_VALUE)
+                                    .addComponent(jMontant))))
+                        .addGap(18, 18, 18))))
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(btnActualiser, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel3)
+                            .addComponent(jNumFacture, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(jButton5))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel4)
+                    .addComponent(jArticle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(17, 17, 17)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(jGriffes, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel7)
+                    .addComponent(jDetail, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jLabel6)
+                    .addComponent(jQuantite, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel8)
+                    .addComponent(jPrixFixe, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(14, 14, 14)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jPrixNegocier, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel9))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jRemise, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel10)
+                    .addComponent(jLabel18)
+                    .addComponent(jMontant, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(next2, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRegler))
+                .addContainerGap())
+        );
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridheight = 3;
+        gridBagConstraints.ipadx = 56;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(6, 12, 0, 0);
+        getContentPane().add(jPanel3, gridBagConstraints);
+
+        jPanel1.setBackground(new java.awt.Color(102, 204, 255));
+        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "CREATION D'UNE FACTURE", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 24))); // NOI18N
+
+        jLabel1.setText("Nom du client :");
+
+        jLabel2.setText("Date Retrait :");
+
+        jNomClient.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jNomClientMouseClicked(evt);
+            }
+        });
+
+        jButton1.setBackground(new java.awt.Color(102, 204, 255));
+        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/zondicons--add-solid.png"))); // NOI18N
+        jButton1.setText("New client");
+        jButton1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton1MouseClicked(evt);
+            }
+        });
+
+        btncreationFacture.setBackground(new java.awt.Color(102, 204, 255));
+        btncreationFacture.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/bx--save.png"))); // NOI18N
+        btncreationFacture.setText("Valider la création de la facture");
+        btncreationFacture.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btncreationFactureActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jNomClient, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jDateRetrait, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addGap(18, 18, 18)
+                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btncreationFacture, javax.swing.GroupLayout.PREFERRED_SIZE, 303, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(83, 83, 83))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel1)
+                            .addComponent(jNomClient, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(23, 23, 23)
+                        .addComponent(jButton1)))
+                .addGap(7, 7, 7)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel2)
+                    .addComponent(jDateRetrait, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 26, Short.MAX_VALUE)
+                .addComponent(btncreationFacture)
+                .addContainerGap())
+        );
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridheight = 2;
+        gridBagConstraints.ipady = 20;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(6, 6, 0, 0);
+        getContentPane().add(jPanel1, gridBagConstraints);
+
+        NoCancel.setBackground(new java.awt.Color(102, 204, 255));
+        NoCancel.setForeground(new java.awt.Color(255, 255, 255));
+        NoCancel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/zondicons--add-solid.png"))); // NOI18N
+        NoCancel.setText("Nouvelle Facture");
+        NoCancel.setFont(new java.awt.Font("Serif", 1, 14)); // NOI18N
+        NoCancel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                NoCancelActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.ipadx = 52;
+        gridBagConstraints.ipady = 8;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(33, 12, 0, 0);
+        getContentPane().add(NoCancel, gridBagConstraints);
+
+        jPanel2.setBackground(new java.awt.Color(102, 204, 255));
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "REGLEMENT", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 24))); // NOI18N
+
+        jLabel11.setText("N° Facture/ettiquette :");
+
+        jLabel12.setText("Montant donné par le client :");
+
+        jLabel13.setText("Montant Facture :");
+
+        jLabel14.setText("Remise :");
+
+        jButton3.setBackground(new java.awt.Color(102, 204, 255));
+        jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/bx--save.png"))); // NOI18N
+        jButton3.setText("Valider le reglement ou l'avancement effectuez sur la facture");
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
+                        .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addComponent(jLabel12, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel13, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel14, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jTextField11)
+                    .addComponent(jTextField10)
+                    .addComponent(jTextField12, javax.swing.GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE)
+                    .addComponent(jTextField13)))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                .addContainerGap(25, Short.MAX_VALUE)
+                .addComponent(jButton3)
+                .addContainerGap())
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel11)
+                    .addComponent(jTextField10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel12)
+                    .addComponent(jTextField11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel13)
+                    .addComponent(jTextField12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel14)
+                    .addComponent(jTextField13, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 32, Short.MAX_VALUE)
+                .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(31, 31, 31))
+        );
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 7;
+        gridBagConstraints.ipadx = 19;
+        gridBagConstraints.ipady = 26;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(6, 12, 0, 0);
+        getContentPane().add(jPanel2, gridBagConstraints);
+
+        jLabel15.setText("Compte");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.ipadx = 36;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(111, 43, 0, 0);
+        getContentPane().add(jLabel15, gridBagConstraints);
+
+        jLabel16.setText("Articles en cour de validation");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(111, 75, 0, 0);
+        getContentPane().add(jLabel16, gridBagConstraints);
+
+        jScrollPane2.setBackground(new java.awt.Color(102, 204, 255));
+        jScrollPane2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Facture en cour de validation", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14), new java.awt.Color(0, 153, 204))); // NOI18N
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "N° Facture", "Article", "Griffes", "Details", "Quantite", "Prix", "Montant", "Remise", "Reste a payer"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
+        jScrollPane2.setViewportView(jScrollPane1);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 10;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.ipadx = 1060;
+        gridBagConstraints.ipady = 153;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(12, 6, 8, 0);
+        getContentPane().add(jScrollPane2, gridBagConstraints);
+
+        jLabel17.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/ic.png"))); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 6;
+        gridBagConstraints.ipadx = 79;
+        gridBagConstraints.ipady = 3;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(6, 118, 0, 0);
+        getContentPane().add(jLabel17, gridBagConstraints);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void next2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_next2ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_next2ActionPerformed
+
+    private void NoCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_NoCancelActionPerformed
+        
+    }//GEN-LAST:event_NoCancelActionPerformed
+
+    private void jNomClientMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jNomClientMouseClicked
+  //ouvrirDialogueSelectionClient();      
+    }//GEN-LAST:event_jNomClientMouseClicked
+
+    private void btncreationFactureActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncreationFactureActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btncreationFactureActionPerformed
+
+    private void jNumFactureActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jNumFactureActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jNumFactureActionPerformed
+
+    private void jButton5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton5MouseClicked
+new Article().setVisible(true);        // TODO add your handling code here:
+    }//GEN-LAST:event_jButton5MouseClicked
+
+    private void jButton1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton1MouseClicked
+new Client().setVisible(true);        // TODO add your handling code here:
+    }//GEN-LAST:event_jButton1MouseClicked
+
+   
+    private void filtrerClients() {
+        filtrerClients(""); // Affiche tous les clients
+    }
+    
+
+  
+    private void filtrerClients(String filtre) {
+        ArrayList<ClientBD> clients = ClientBD.getAllClients(conn);
+        ArrayList<ClientBD> filtres = new ArrayList<>();
+
+        for (ClientBD c : clients) {
+            if (c.getNoms().toLowerCase().contains(filtre.toLowerCase())) {
+                filtres.add(c);
+            }
+        }
+
+        // Créer JTable avec les clients filtrés
+        String[][] data = new String[filtres.size()][2];
+        for (int i = 0; i < filtres.size(); i++) {
+            data[i][0] = String.valueOf(filtres.get(i).getId());
+            data[i][1] = filtres.get(i).getNoms();
+        }
+        String[] colonnes = {"ID", "Nom"};
+        JTable tableClients = new JTable(data, colonnes);
+
+        JScrollPane scrollPane = new JScrollPane(tableClients);
+        scrollPane.setPreferredSize(new Dimension(300, 200));
+
+        // JDialog modal
+        JDialog dialog = new JDialog(this, "Sélectionner un client", true);
+        dialog.getContentPane().add(scrollPane);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+
+        // Clic sur un client
+        tableClients.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                int row = tableClients.getSelectedRow();
+                if(row >= 0) {
+                    jNomClient.setText(tableClients.getValueAt(row, 1).toString());
+                    dialog.dispose();
+                }
+            }
+        });
+
+        dialog.setVisible(true);
+    }
+
+
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException ex) {
+            java.util.logging.Logger.getLogger(Facturation.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(Facturation.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(Facturation.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(Facturation.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+        //</editor-fold>
+        //</editor-fold>
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                DB db = new DB();
+                Connection conn = db.Getconnection(); // récupère la connexion
+                Facturation view = new Facturation(conn); // <-- passer la connexion ici
+                FacturationController facturation = new FacturationController(view, conn);
+                view.setVisible(true);
+            }
+        });
+
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private com.emmanuel.swing.Button NoCancel;
+    private javax.swing.JButton btnActualiser;
+    private javax.swing.JButton btnRegler;
+    private javax.swing.JButton btncreationFacture;
+    private javax.swing.JTextField jArticle;
+    private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton3;
+    private javax.swing.JButton jButton5;
+    private com.toedter.calendar.JDateChooser jDateRetrait;
+    private javax.swing.JTextField jDetail;
+    private javax.swing.JTextField jGriffes;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel12;
+    private javax.swing.JLabel jLabel13;
+    private javax.swing.JLabel jLabel14;
+    private javax.swing.JLabel jLabel15;
+    private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
+    private javax.swing.JLabel jLabel18;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JTextField jMontant;
+    private javax.swing.JTextField jNomClient;
+    private javax.swing.JTextField jNumFacture;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JTextField jPrixFixe;
+    private javax.swing.JTextField jPrixNegocier;
+    private javax.swing.JTextField jQuantite;
+    private javax.swing.JTextField jRemise;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JTextField jTextField10;
+    private javax.swing.JTextField jTextField11;
+    private javax.swing.JTextField jTextField12;
+    private javax.swing.JTextField jTextField13;
+    private com.emmanuel.swing.Button next2;
+    // End of variables declaration//GEN-END:variables
+
+    public javax.swing.JTextField getNomClient() {
+        return jNomClient;
+    }
+    
+    public javax.swing.JButton getBtnCreationFacture() {  // C majuscule
+        return btncreationFacture;
+    }
+    
+    public javax.swing.JButton getBtnRegler() {  // C majuscule
+        return btnRegler;
+    }
+    
+    public javax.swing.JButton getBtnActualiser() {  // C majuscule
+        return btnActualiser;
+    }
+    
+    public javax.swing.JTable getjTable1() {
+        return jTable1;
+    }
+
+    
+    public JDateChooser getDateRetrait() {
+        return jDateRetrait ;
+    }
+    
+    public javax.swing.JTextField getNumFacture() {
+        return jNumFacture;
+    }
+    
+    public void setNumFacture(int id) {
+        jNumFacture.setText(String.valueOf(id));
+    }
+    
+    public javax.swing.JTextField getArticle() {
+        return jArticle;
+    }
+    
+    public javax.swing.JTextField getGriffes() {
+        return jGriffes;
+    }
+    
+    public javax.swing.JTextField getDetail() {
+        return jDetail;
+    }
+    
+    public javax.swing.JTextField getQuantite() {
+        return jQuantite;
+    }
+    
+    public javax.swing.JTextField getPrixFixe() {
+        return jPrixFixe;
+    }
+    
+    public javax.swing.JTextField getPrixNegocier() {
+        return jPrixNegocier;
+    }
+    
+    public javax.swing.JTextField getRemise() {
+        return jRemise;
+    }
+    
+    public javax.swing.JTextField getMontant() {
+        return jMontant;
+    }
+
+
+   
+
+}
